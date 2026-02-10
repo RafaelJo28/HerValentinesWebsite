@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Will you be my valentine?</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+      :root{
+        --bg1:#ffd3e0;
+        --bg2:#fff1f7;
+        --card:#ffffffcc;
+        --accent:#ff6b9a;
+        --muted:#6b6b7a;
+      }
+      html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));}
+      .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:40px}
+      .card{width:380px;max-width:92vw;background:var(--card);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);padding:26px 22px;position:relative;text-align:center}
+      .gif{width:180px;height:180px;margin:0 auto 12px;object-fit:cover;border-radius:16px;background:linear-gradient(180deg,#ffe7f0,#fff);display:block}
+      /* Replace placeholder.gif */
+      h1{font-family:Pacifico, cursive;font-size:26px;margin:6px 0;color:var(--accent)}
+      p.lead{color:var(--muted);margin:8px 0 18px}
+      .btns{display:flex;gap:12px;justify-content:center;margin-top:10px}
+      button{cursor:pointer;border:0;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 6px 18px rgba(255,107,154,0.18);transition:transform .12s ease,box-shadow .12s ease}
+      .yes{background:linear-gradient(90deg,#ff9bbd,#ff6b9a);color:white}
+      .no{background:white;color:var(--accent);border:2px solid #ffd5e1}
+      .no:hover{transform:translateY(-4px)}
+      .footer{font-size:12px;color:#9b9ba8;margin-top:14px}
+      /* overlay */
+      .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;z-index:40}
+      .modal{background:white;padding:28px;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.2);text-align:center;width:90%;max-width:420px}
+      .modal h2{font-family:Pacifico;margin:0 0 6px;color:var(--accent)}
+      .hearts{position:fixed;pointer-events:none;left:0;top:0;width:100%;height:100%;overflow:hidden}
+      .heart{position:absolute;font-size:20px;animation:rise 2.4s linear forwards}
+      @keyframes rise{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-240px) scale(1.6);opacity:0}}
+      /* ensure the container for the moving NO button */
+      .btn-area{position:relative;height:56px}
+      .no{position:fixed;right:auto;transform:none;z-index:60;transition:transform .12s ease}
+      /* name gate styling */
+      .name-gate{position:fixed;inset:0;background:linear-gradient(135deg,var(--bg1),var(--bg2));display:flex;align-items:center;justify-content:center;z-index:100}
+      .name-card{width:360px;max-width:90vw;background:var(--card);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);padding:32px 26px;text-align:center}
+      .name-card h1{font-family:Pacifico, cursive;font-size:28px;color:var(--accent);margin:0 0 6px}
+      .name-card p{color:var(--muted);margin:0 0 20px;font-size:14px}
+      .name-input{width:100%;padding:12px 14px;border:2px solid #ffd5e1;border-radius:10px;font-size:15px;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;box-sizing:border-box;transition:border-color .2s ease}
+      .name-input:focus{outline:none;border-color:var(--accent)}
+      .name-submit{width:100%;margin-top:14px;padding:12px 18px;background:linear-gradient(90deg,#ff9bbd,#ff6b9a);color:white;border:0;border-radius:10px;font-weight:600;cursor:pointer;font-size:15px;box-shadow:0 6px 18px rgba(255,107,154,0.18);transition:transform .12s ease,box-shadow .12s ease}
+      .name-submit:hover{transform:translateY(-2px)}
+      .error-msg{color:#ff6b9a;font-size:13px;margin-top:10px;font-weight:600;min-height:20px}
+      .welcome-gif{width:160px;height:160px;margin:0 auto 14px;object-fit:cover;border-radius:14px;background:linear-gradient(180deg,#ffe7f0,#fff);display:block}
+      /* quiz styling */
+      .quiz-screen{position:fixed;inset:0;background:linear-gradient(135deg,var(--bg1),var(--bg2));display:none;flex-direction:column;align-items:center;justify-content:center;z-index:100;padding:40px}
+      .quiz-card{width:380px;max-width:92vw;background:var(--card);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);padding:28px 22px;text-align:center}
+      .quiz-card h2{font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;font-size:20px;color:var(--accent);margin:0 0 4px;font-weight:600}
+      .quiz-card p{color:var(--muted);margin:0 0 18px;font-size:14px}
+      .quiz-gif{width:160px;height:160px;margin:0 auto 14px;object-fit:cover;border-radius:14px;background:linear-gradient(180deg,#ffe7f0,#fff);display:block}
+      .quiz-input{width:100%;padding:12px 14px;border:2px solid #ffd5e1;border-radius:10px;font-size:15px;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;box-sizing:border-box;transition:border-color .2s ease}
+      .quiz-input:focus{outline:none;border-color:var(--accent)}
+      .quiz-btn{width:100%;margin-top:12px;padding:12px 18px;background:linear-gradient(90deg,#ff9bbd,#ff6b9a);color:white;border:0;border-radius:10px;font-weight:600;cursor:pointer;font-size:15px;box-shadow:0 6px 18px rgba(255,107,154,0.18);transition:transform .12s ease,box-shadow .12s ease}
+      .quiz-btn:hover{transform:translateY(-2px)}
+      .quiz-error{color:#ff6b9a;font-size:13px;margin-top:8px;font-weight:600;min-height:20px}
+      .quiz-progress{color:var(--muted);font-size:12px;margin-bottom:12px}
+      @media (max-width:420px){.gif{width:140px;height:140px}.card{padding:18px}.name-card{padding:24px 18px}.welcome-gif{width:120px;height:120px}.quiz-card{padding:20px 16px}.quiz-gif{width:130px;height:130px}}
+    </style>
+  </head>
+  <body>
+    <!-- Name Gate Screen -->
+    <div class="name-gate" id="nameGate">
+      <div class="name-card">
+        <img class="welcome-gif" src="welcome.gif" alt="Welcome gif" />
+        <h1>Who are you?</h1>
+        <p>Enter your name to continue</p>
+        <input type="text" id="nameInput" placeholder="Your name..." class="name-input" />
+        <button id="nameSubmit" class="name-submit">Enter</button>
+        <p class="error-msg" id="errorMsg"></p>
+      </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div class="quiz-screen" id="quizScreen">
+      <div class="quiz-card">
+        <p class="quiz-progress">Out of <span id="totalQuestions">4</span> questions — Question <span id="questionNumber">1</span></p>
+        <img class="quiz-gif" id="questionGif" src="quiz1.gif" alt="Question gif" />
+        <h2 id="questionText">This should be easy, favourite driver?</h2>
+        <input type="text" id="quizInput" placeholder="Your answer..." class="quiz-input" />
+        <button id="quizSubmit" class="quiz-btn">Next</button>
+        <p class="quiz-error" id="quizError"></p>
+      </div>
+    </div>
+
+    <!-- Main Valentine Page -->
+    <div class="wrap" id="mainContent" style="display:none;">
+      <div class="card" id="card">
+        <img class="gif" id="gif" src="placeholder.gif" alt="Replace placeholder.gif with your gif (add your cute gif here)" />
+        <h1>Will you be my valentine?</h1>
+        <p class="lead">I think you're really special — would you go out with me?</p>
+        <div class="btn-area">
+          <div class="btns">
+            <button class="yes" id="yesBtn">YES ❤️</button>
+            <button class="no" id="noBtn">NO 😅</button>
+          </div>
+        </div>
+    </div>
+
+    <div id="hearts" class="hearts" aria-hidden="true"></div>
+
+    <script>
+      // Name gate logic
+      const nameInput = document.getElementById('nameInput');
+      const nameSubmit = document.getElementById('nameSubmit');
+      const errorMsg = document.getElementById('errorMsg');
+      const nameGate = document.getElementById('nameGate');
+      const mainContent = document.getElementById('mainContent');
+
+      const validNames = ['catherine', 'cath', 'cathy'];
+
+      nameSubmit.addEventListener('click', checkName);
+      nameInput.addEventListener('keypress', (e)=>{
+        if(e.key === 'Enter') checkName();
+      });
+
+      function checkName(){
+        const entered = nameInput.value.toLowerCase().trim();
+        if(validNames.includes(entered)){
+          // correct name - show quiz
+          nameGate.style.display = 'none';
+          document.getElementById('quizScreen').style.display = 'flex';
+          document.getElementById('quizInput').focus();
+        } else {
+          // wrong name - show fun rejection
+          const rejections = [
+            "salah",
+            "nope! not for u",
+            "nah",
+            "nopeee",
+            "keep trying come on",
+            "if its you, you'll be able to enter"
+          ];
+          const randomRejection = rejections[Math.floor(Math.random() * rejections.length)];
+          errorMsg.textContent = randomRejection;
+          nameInput.value = '';
+          nameInput.focus();
+        }
+      }
+
+      nameInput.focus();
+
+      // Quiz logic
+      const quizScreen = document.getElementById('quizScreen');
+      const quizInput = document.getElementById('quizInput');
+      const quizSubmit = document.getElementById('quizSubmit');
+      const quizError = document.getElementById('quizError');
+      const questionText = document.getElementById('questionText');
+      const questionGif = document.getElementById('questionGif');
+      const questionNumber = document.getElementById('questionNumber');
+
+      const quizQuestions = [
+        {
+          question: "This should be easy, favourite driver?",
+          gif: "quiz1.gif",
+          answers: ['oscar', 'oscar piastri', 'piastri', 'debug']
+        },
+        {
+          question: "And favourite drink?",
+          gif: "quiz2.gif",
+          answers: ['osmanthus oolong milk tea', 'osmanthus oolong', 'osmanthus', 'osmanthus oolong milk', 'debug']
+        },
+        {
+          question: "okay, harder this time.. comfort shows? (two answers are possible!)",
+          gif: "quiz3.gif",
+          answers: ['how to train your dragon', 'trollhunters', 'httyd', 'trollhunters: tales of arcadia', 'debug']
+        }
+        // More questions will be added here later
+      ];
+
+      let currentQuestion = 0;
+
+      // set total count for progress display
+      document.getElementById('totalQuestions').textContent = quizQuestions.length;
+
+      quizSubmit.addEventListener('click', checkAnswer);
+      quizInput.addEventListener('keypress', (e)=>{
+        if(e.key === 'Enter') checkAnswer();
+      });
+
+      function checkAnswer(){
+        const entered = quizInput.value.toLowerCase().trim();
+        const currentQ = quizQuestions[currentQuestion];
+        const validAnswers = currentQ.answers.map(a => a.toLowerCase().trim());
+        
+        if(validAnswers.includes(entered)){
+          // correct answer
+          currentQuestion++;
+          if(currentQuestion < quizQuestions.length){
+            // more questions
+            const nextQ = quizQuestions[currentQuestion];
+            questionText.textContent = nextQ.question;
+            questionGif.src = nextQ.gif;
+            questionNumber.textContent = currentQuestion + 1;
+            quizInput.value = '';
+            quizInput.focus();
+            quizError.textContent = '';
+          } else {
+            // all questions done - show main content
+            quizScreen.style.display = 'none';
+            mainContent.style.display = 'flex';
+          }
+        } else {
+          // easter egg: lando norris
+          if(entered.includes('lando')){
+            quizError.textContent = "NO WAY WHO ARE YOU????";
+          } else {
+            // wrong answer
+            quizError.textContent = "yeah, nope.";
+          }
+          quizInput.value = '';
+          quizInput.focus();
+        }
+      }
+
+      const yesBtn = document.getElementById('yesBtn');
+      const noBtn = document.getElementById('noBtn');
+      const card = document.getElementById('card');
+      const hearts = document.getElementById('hearts');
+
+      // YES scaling state
+      let yesScale = 1;
+      const YES_MAX = 1.8;
+      const YES_STEP = 0.08;
+
+      function enlargeYes(){
+        yesScale = Math.min(YES_MAX, +(yesScale + YES_STEP).toFixed(2));
+        yesBtn.style.transform = `scale(${yesScale})`;
+      }
+
+      // initialize NO as fixed so it can roam the viewport
+      function initNoPosition(){
+        // avoid creating multiple placeholders
+        if(!document.querySelector('.no-placeholder')){
+          const placeholder = document.createElement('div');
+          const rect = noBtn.getBoundingClientRect();
+          placeholder.style.width = rect.width + 'px';
+          placeholder.style.height = rect.height + 'px';
+          placeholder.style.display = 'inline-block';
+          placeholder.className = 'no-placeholder';
+          noBtn.parentNode.insertBefore(placeholder, noBtn);
+        }
+
+        // position NO fixed at same viewport spot
+        const rect = noBtn.getBoundingClientRect();
+        noBtn.style.position = 'fixed';
+        noBtn.style.left = rect.left + 'px';
+        noBtn.style.top = rect.top + 'px';
+        noBtn.style.margin = '0';
+
+        // if it overlaps YES, move it away
+        const yesRect = yesBtn.getBoundingClientRect();
+        if(overlaps(rect, yesRect)){
+          placeNoAwayFromYes();
+        }
+      }
+
+      // messages cycle for NO button
+      const noMessages = [
+        'NO 😅',
+        'NO 😅',
+        'NO 😅',
+        'Are you sure?',
+        'Really?',
+        'Are you REALLY sure?',
+        'Think again?',
+        'Please?',
+        'Pleaseeeee??????',
+        'Give me a chance?',
+        'The YES button is right there...',
+        'GANG ITS RIGHT THERE',
+        'Come onnnn',
+        ':((',
+        '🥲',
+        'This button wont do anything anymore (dont click it)',
+        'dont touch me',
+        'PLEASEEEEEEEE',
+        'One date?',
+        'Just one?',
+        'Itll be fun!',
+        'still no?',
+        "Okay fine lets start over again."
+      ];
+      let noMsgIndex = 0;
+
+      function nextNoMessage(){
+        noBtn.textContent = noMessages[noMsgIndex];
+        noMsgIndex = (noMsgIndex + 1) % noMessages.length;
+      }
+
+      function overlaps(a, b){
+        return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+      }
+
+      function placeNoAwayFromYes(){
+        const btnRect = noBtn.getBoundingClientRect();
+        const padding = 12;
+        const maxX = Math.max(0, window.innerWidth - btnRect.width - padding);
+        const maxY = Math.max(0, window.innerHeight - btnRect.height - padding);
+        let attempts = 0;
+        while(attempts < 30){
+          const x = Math.floor(Math.random() * maxX);
+          const y = Math.floor(Math.random() * maxY);
+          const testRect = {left:x,top:y,right:x+btnRect.width,bottom:y+btnRect.height};
+          const yesRect = yesBtn.getBoundingClientRect();
+          if(!overlaps(testRect, yesRect)){
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+            return;
+          }
+          attempts++;
+        }
+        // fallback: nudge to top-left
+        noBtn.style.left = padding + 'px';
+        noBtn.style.top = padding + 'px';
+      }
+      initNoPosition();
+      window.addEventListener('resize', initNoPosition);
+
+      // playful escape for NO button across the whole screen
+      function moveNoButton(){
+        const btnRect = noBtn.getBoundingClientRect();
+        const padding = 12;
+        const maxX = Math.max(0, window.innerWidth - btnRect.width - padding);
+        const maxY = Math.max(0, window.innerHeight - btnRect.height - padding);
+        const x = Math.floor(Math.random() * maxX);
+        const y = Math.floor(Math.random() * maxY);
+        noBtn.style.left = x + 'px';
+        noBtn.style.top = y + 'px';
+        // grow YES each time NO is touched
+        enlargeYes();
+      }
+
+      // consolidated handler: update message, grow YES, then move NO
+      function noTouched(e){
+        if(e && e.preventDefault) try{ e.preventDefault(); }catch(e){}
+        // update message first so it's visible even if the button moves
+        nextNoMessage();
+        enlargeYes();
+        moveNoButton();
+      }
+
+      // only move when the user clicks/taps the button
+      noBtn.addEventListener('click', noTouched);
+
+      // YES click shows a sweet modal and floating hearts
+      function spawnHeart(x, y){
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.textContent = '💖';
+        h.style.left = (x - 10) + 'px';
+        h.style.top = (y - 10) + 'px';
+        h.style.fontSize = Math.floor(12 + Math.random()*24) + 'px';
+        hearts.appendChild(h);
+        setTimeout(()=>h.remove(),2500);
+      }
+
+      function burstHearts(){
+        const area = card.getBoundingClientRect();
+        for(let i=0;i<16;i++){
+          const x = area.left + Math.random()*area.width;
+          const y = area.top + Math.random()*area.height;
+          spawnHeart(x,y);
+        }
+      }
+
+      let confirmedOnce = false;
+
+      yesBtn.addEventListener('click', ()=>{
+        if(!confirmedOnce){
+          // first click: show "wait, really?"
+          confirmedOnce = true;
+          burstHearts();
+          const overlay = document.createElement('div');
+          overlay.className = 'overlay';
+          overlay.innerHTML = `
+            <div class="modal">
+              <img src="reaction.gif" alt="reaction" style="width:160px;height:160px;border-radius:12px;margin-bottom:12px;object-fit:cover;">
+              <h2 style="font-family:Inter,system-ui,Segoe UI,Arial,sans-serif">huh what</h2>
+              <p>really?</p>
+              <button id="confirmAgain" style="margin-top:12px;padding:10px 16px;border-radius:10px;border:0;background:linear-gradient(90deg,#ff9bbd,#ff6b9a);color:white;font-weight:600;cursor:pointer;">Yes, I'm sure!</button>
+              <button id="cancelConfirm" style="margin-top:8px;margin-left:8px;padding:10px 16px;border-radius:10px;border:0;background:#f0f0f0;color:#333;font-weight:600;cursor:pointer;">Let me think...</button>
+            </div>
+          `;
+          document.body.appendChild(overlay);
+          
+          document.getElementById('confirmAgain').addEventListener('click', ()=>{
+            // second click: show "u better not be trolling"
+            overlay.remove();
+            burstHearts();
+            const trollOverlay = document.createElement('div');
+            trollOverlay.className = 'overlay';
+            trollOverlay.innerHTML = `
+              <div class="modal">
+                <img src="trolling.gif" alt="trolling" style="width:160px;height:160px;border-radius:12px;margin-bottom:12px;object-fit:cover;">
+                <h2 style="font-family:Inter,system-ui,Segoe UI,Arial,sans-serif">u better not be trolling</h2>
+                <p>for real this time?</p>
+                <button id="confirmFinal" style="margin-top:12px;padding:10px 16px;border-radius:10px;border:0;background:linear-gradient(90deg,#ff9bbd,#ff6b9a);color:white;font-weight:600;cursor:pointer;">Yes, for real!</button>
+                <button id="cancelTroll" style="margin-top:8px;margin-left:8px;padding:10px 16px;border-radius:10px;border:0;background:#f0f0f0;color:#333;font-weight:600;cursor:pointer;">Nevermind...</button>
+              </div>
+            `;
+            document.body.appendChild(trollOverlay);
+            
+            document.getElementById('confirmFinal').addEventListener('click', ()=>{
+              // third click: show "OMG OKAY YAY YIPEE"
+              trollOverlay.remove();
+              burstHearts();
+              const finalOverlay = document.createElement('div');
+              finalOverlay.className = 'overlay';
+              finalOverlay.innerHTML = `
+                <div class="modal">
+                  <h2 style="font-family:Inter,system-ui,Segoe UI,Arial,sans-serif">OMG OKAY YAY YIPEE!</h2>
+                  <p>This is the best day ever!</p>
+                  <button id="finalClose" style="margin-top:12px;padding:10px 16px;border-radius:10px;border:0;background:linear-gradient(90deg,#ff9bbd,#ff6b9a);color:white;font-weight:600;">Close</button>
+                </div>
+              `;
+              document.body.appendChild(finalOverlay);
+              burstHearts();
+              document.getElementById('finalClose').addEventListener('click', ()=>{ confirmedOnce = false; finalOverlay.remove(); });
+              finalOverlay.addEventListener('click', (e)=>{ if(e.target===finalOverlay){ confirmedOnce = false; finalOverlay.remove(); } });
+            });
+            
+            document.getElementById('cancelTroll').addEventListener('click', ()=>{
+              trollOverlay.remove();
+              confirmedOnce = false;
+            });
+            
+            trollOverlay.addEventListener('click', (e)=>{ if(e.target===trollOverlay){ confirmedOnce = false; trollOverlay.remove(); }});
+          });
+          
+          document.getElementById('cancelConfirm').addEventListener('click', ()=>{
+            // user clicked "let me think" - reset and close
+            confirmedOnce = false;
+            overlay.remove();
+          });
+          
+          overlay.addEventListener('click', (e)=>{ if(e.target===overlay){ confirmedOnce = false; overlay.remove(); }});
+        }
+      });
+    </script>
+  </body>
+</html>
