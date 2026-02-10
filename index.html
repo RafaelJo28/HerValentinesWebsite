@@ -35,7 +35,7 @@
       @keyframes rise{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-240px) scale(1.6);opacity:0}}
       /* ensure the container for the moving NO button */
       .btn-area{position:relative;height:56px}
-      .no{position:fixed;right:auto;transform:none;z-index:60;transition:transform .12s ease}
+      .no{position:fixed;right:auto;transform:none;z-index:60;transition:transform .12s ease;max-width:46vw;min-width:64px;box-sizing:border-box;padding:10px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       /* name gate styling */
       .name-gate{position:fixed;inset:0;background:linear-gradient(135deg,var(--bg1),var(--bg2));display:flex;align-items:center;justify-content:center;z-index:100}
       .name-card{width:360px;max-width:90vw;background:var(--card);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);padding:32px 26px;text-align:center}
@@ -245,16 +245,23 @@
           noBtn.parentNode.insertBefore(placeholder, noBtn);
         }
 
-        // position NO fixed at same viewport spot
+        // position NO fixed at same viewport spot but clamp into viewport
         const rect = noBtn.getBoundingClientRect();
+        const padding = 12;
+        const maxLeft = Math.max(0, window.innerWidth - rect.width - padding);
+        const maxTop = Math.max(0, window.innerHeight - rect.height - padding);
+        const clampedLeft = Math.min(Math.max(rect.left, padding), maxLeft);
+        const clampedTop = Math.min(Math.max(rect.top, padding), maxTop);
+
         noBtn.style.position = 'fixed';
-        noBtn.style.left = rect.left + 'px';
-        noBtn.style.top = rect.top + 'px';
+        noBtn.style.left = clampedLeft + 'px';
+        noBtn.style.top = clampedTop + 'px';
         noBtn.style.margin = '0';
 
         // if it overlaps YES, move it away
         const yesRect = yesBtn.getBoundingClientRect();
-        if(overlaps(rect, yesRect)){
+        const newRect = noBtn.getBoundingClientRect();
+        if(overlaps(newRect, yesRect)){
           placeNoAwayFromYes();
         }
       }
@@ -327,8 +334,9 @@
         const padding = 12;
         const maxX = Math.max(0, window.innerWidth - btnRect.width - padding);
         const maxY = Math.max(0, window.innerHeight - btnRect.height - padding);
-        const x = Math.floor(Math.random() * maxX);
-        const y = Math.floor(Math.random() * maxY);
+        // pick a random location but keep within padded bounds
+        const x = Math.floor(Math.random() * (maxX - padding + 1)) + padding;
+        const y = Math.floor(Math.random() * (maxY - padding + 1)) + padding;
         noBtn.style.left = x + 'px';
         noBtn.style.top = y + 'px';
         // grow YES each time NO is touched
